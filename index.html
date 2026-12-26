@@ -442,34 +442,31 @@
       display: flex; justify-content: space-between; align-items: center;
       gap: 12px; min-height: 28px; margin-top: 6px;
     }
-    .link-btn {
-      background: none; border: none; padding: 4px 0; cursor: pointer;
-      color: var(--faint); font-family: inherit; font-size: 13px; font-weight: 500;
-      text-decoration: underline; text-underline-offset: 3px;
-      transition: color var(--t-fast) var(--ease);
-      -webkit-tap-highlight-color: transparent;
+    .earlier-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 13px; font-size: 13px; white-space: nowrap;
     }
-    .link-btn:hover { color: var(--muted); }
-    /* Tiny "Change date" option under a time field (log edits, Taken earlier) */
-    .date-link {
-      display: block; font-size: 12.5px; padding: 2px 0;
-      white-space: nowrap; margin: 2px auto 0;
+    .earlier-btn svg { flex-shrink: 0; color: var(--muted); }
+    .earlier-btn[aria-expanded="true"] {
+      color: var(--accent-strong); border-color: var(--accent-border); background: var(--accent-soft);
     }
-    .date-link[hidden] { display: none; }
-    .edit-date { margin-top: 6px; }
-    .earlier-box { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-    .earlier-box .date-link { margin: 0 0 0 2px; }
-    input.earlier-date { width: auto; min-height: 36px; padding: 6px 10px; }
-    .earlier-edit { display: flex; align-items: center; gap: 8px; }
-    .earlier-edit .earlier-label { font-size: 13px; color: var(--muted); white-space: nowrap; }
-    input.earlier-time { width: auto; min-height: 36px; padding: 6px 10px; }
-    .earlier-cancel {
-      background: none; border: none; cursor: pointer; padding: 4px 8px;
-      color: var(--muted); line-height: 1; border-radius: 8px;
-      display: inline-flex; align-items: center; justify-content: center;
-      -webkit-tap-highlight-color: transparent;
+    .earlier-btn[aria-expanded="true"] svg { color: inherit; }
+    /* "Taken earlier?" choices: quick times log the dose straight away */
+    .earlier-panel { margin-top: 10px; }
+    .earlier-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .earlier-panel .btn-sm { padding: 8px 4px; font-size: 13px; white-space: nowrap; }
+    .earlier-exact {
+      grid-column: span 2;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .earlier-cancel:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+    .earlier-exact svg { flex-shrink: 0; color: var(--muted); }
+    /* "Taken at" + time + date */
+    .time-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .earlier-panel[hidden], .earlier-chips[hidden], .time-row[hidden] { display: none; }
+    .time-row-label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .time-row input[type] { width: auto; height: 44px; min-height: 44px; padding: 0 10px; }
+    .time-row input[type="time"] { min-width: 5em; }
+    .time-row input[type="date"] { min-width: 7.5em; }
 
     /* Key numbers: last dose is primary; running total is quieter. */
     .meta {
@@ -537,6 +534,14 @@
                   background var(--t-fast) var(--ease),
                   box-shadow var(--t-fast) var(--ease);
     }
+    /* iPhones otherwise size these two themselves, spilling out of the layout */
+    input[type="time"], input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      margin: 0;
+      max-width: 100%;
+    }
+    input::-webkit-date-and-time-value { margin: 0; text-align: left; }
     input[type="text"]::placeholder { color: var(--faint); }
     input[type="text"]:not(.drug-title):focus, input[type="time"]:focus, select:focus {
       border-color: var(--accent);
@@ -695,15 +700,20 @@
 
     /* Editing opens the entry downward over the full width */
     .entry-edit { grid-column: 1 / -1; display: grid; gap: 10px; margin-top: 12px; }
-    .edit-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; }
-    /* Slimmer boxes than the main form, sized to what they hold */
-    .entry-edit .edit-fields > * { flex: 0 0 auto; }
-    .entry-edit .edit-fields > input, .entry-edit .edit-fields > select { padding-left: 10px; padding-right: 10px; }
-    .entry-edit .edit-fields > select { width: auto; padding-right: 28px; background-position: right 10px center; }
-    .entry-edit .edit-fields > .edit-amount { width: 4.25em; }
-    .entry-edit .edit-fields > input[type="time"] { width: auto; min-width: 5.5em; }
-    .entry-edit .edit-fields > .edit-date { width: auto; min-width: 9em; margin-top: 0; }
-    .entry-edit .edit-fields > .date-link { margin: 0; }
+    /* Labels left, fields lined up to the right edge: amount above time,
+       unit above date */
+    .edit-fields {
+      display: grid; align-items: center; gap: 8px;
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.3fr);
+    }
+    .entry-edit .edit-fields :is(input, select) { width: 100%; min-width: 0; height: 48px; }
+    .entry-edit .edit-fields input { padding: 0 8px 0 12px; text-align: left; }
+    .edit-fields .time-row-label { padding-right: 4px; }
+    /* Very narrow phones: labels sit above their fields */
+    @media (max-width: 350px) {
+      .edit-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+      .edit-fields .time-row-label { grid-column: 1 / -1; margin-bottom: -4px; }
+    }
     .edit-buttons { display: flex; gap: 10px; }
     .edit-buttons .btn { flex: 1 1 0; }
 
@@ -1070,7 +1080,7 @@
     body.numpad-open .container { padding-bottom: 440px; }
     /* The install banner floats above the pad and can cover its keys —
        step aside while someone is typing a dose. */
-    body.numpad-open .install-hint { display: none; }
+    body.numpad-open .install-hint, body.editing .install-hint { display: none; }
 
     /* ===== iOS install hint banner ===== */
     .install-hint {
@@ -1118,6 +1128,12 @@
       .log-entry .row-actions .icon-btn + .icon-btn { margin-left: 4px; }
     }
 
+    /* Very narrow phones: "Add at 00:20" must not squeeze the amount away */
+    @media (max-width: 350px) {
+      .dose-grid { grid-template-columns: minmax(64px, 1fr) 92px auto; }
+      .dose-grid .add-btn { padding-left: 14px; padding-right: 14px; }
+    }
+
     /* Users who prefer less motion get (almost) none */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -1143,7 +1159,7 @@
     }
     .save-warning[hidden] { display: none; }
     .save-warning p { margin: 0 0 8px; font-size: 16px; line-height: 1.4; }
-    input.earlier-time, input.earlier-date, .retention-option { min-height: 44px; }
+    .retention-option { min-height: 44px; }
     #privacy .modal { max-height: calc(100svh - 32px - var(--safe-top) - var(--safe-bottom)); }
     @media (max-height: 740px) {
       #privacy .modal { padding: 14px; }
@@ -1464,6 +1480,30 @@
       return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
+    // Which day a clock time belongs to: the one closest to `ref` that isn't
+    // in the future. So 23:50 entered at 00:10 means yesterday.
+    function dayForTime(hhmm, ref) {
+      const [hh, mm] = hhmm.split(':').map(Number);
+      const now = new Date();
+      let best = null;
+      for (const offset of [-1, 0, 1]) {
+        const d = new Date(ref);
+        d.setDate(d.getDate() + offset);
+        d.setHours(hh, mm, 0, 0);
+        if (d <= now && (!best || Math.abs(d - ref) < Math.abs(best - ref))) best = d;
+      }
+      return dayKey(best || ref);
+    }
+
+    // The visible date follows the time across midnight, until the date
+    // itself has been picked by hand.
+    function followDate(timeInput, dateInput, getRef) {
+      timeInput.addEventListener('input', () => {
+        if (timeInput.value && !dateInput.dataset.picked) dateInput.value = dayForTime(timeInput.value, getRef());
+      });
+      dateInput.addEventListener('input', () => { dateInput.dataset.picked = '1'; });
+    }
+
     function nameKey(str) { return (str || '').toString().trim().toLowerCase(); }
 
     function hexToRgba(hex, a = 1) {
@@ -1714,6 +1754,7 @@
 
     // Inline SVG icons keep rendering consistent and offline.
     const ICONS = {
+      clock:  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
       pencil: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
       info:   '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11.2v5"/><path d="M12 7.6h.01"/></svg>',
       check:  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
@@ -2192,7 +2233,7 @@
         const r = input.getBoundingClientRect();
         const padTop = window.innerHeight - numpad.offsetHeight;
         const clearance = 90; // field ends up this far above the pad
-        if (r.bottom > padTop - 16) {
+        if (r.bottom > padTop - clearance) {
           window.scrollBy({ top: r.bottom - (padTop - clearance), behavior: 'smooth' });
         }
       }, 80);
@@ -2228,8 +2269,10 @@
       padTarget.setSelectionRange(start + insert.length, start + insert.length);
     });
 
-    // Tapping anywhere else puts the pad away
+    // Tapping anywhere else puts the pad away. The "Taken earlier?"
+    // buttons are left out: closing it here would move them mid-tap.
     document.addEventListener('pointerdown', (e) => {
+      if (e.target.closest?.('.earlier-btn, .earlier-panel button')) return;
       if (padTarget && !numpad.contains(e.target) && e.target !== padTarget) closeNumpad();
     });
     document.addEventListener('keydown', (e) => {
@@ -3174,68 +3217,103 @@
         // Optional backdating for the next Add.
         let earlierActive = false;
 
-        const earlierWrap = document.createElement('div');
+        const earlierBtn = document.createElement('button');
+        earlierBtn.type = 'button';
+        earlierBtn.className = 'btn-sm earlier-btn';
+        earlierBtn.innerHTML = `${ICONS.clock}<span>Taken earlier?</span>`;
+        earlierBtn.setAttribute('aria-expanded', 'false');
 
-        const earlierLink = document.createElement('button');
-        earlierLink.type = 'button';
-        earlierLink.className = 'link-btn';
-        earlierLink.textContent = 'Taken earlier? Set time';
+        // Opens under that button: quick choices that log the dose
+        // straight away, or an exact time for the Add button to use.
+        const earlierPanel = document.createElement('div');
+        earlierPanel.className = 'earlier-panel';
+        earlierPanel.hidden = true;
+        earlierPanel.setAttribute('role', 'group');
+        earlierPanel.setAttribute('aria-label', 'Taken earlier');
 
-        const earlierEdit = document.createElement('div');
-        earlierEdit.className = 'earlier-edit';
+        const earlierChips = document.createElement('div');
+        earlierChips.className = 'earlier-chips';
+        for (const [label, minutes] of [['15 min ago', 15], ['30 min ago', 30], ['1 h ago', 60], ['2 h ago', 120]]) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'btn-sm';
+          chip.textContent = label;
+          chip.setAttribute('aria-label', `Add dose, taken ${label}`);
+          chip.addEventListener('click', () => {
+            closeNumpad();
+            // Counted back from this tap, so crossing midnight just works
+            addEntryStandard(drug.id, drug.name, numInput, unitSelect, drug.color,
+              undefined, undefined, new Date(Date.now() - minutes * 60000));
+          });
+          earlierChips.appendChild(chip);
+        }
+        const earlierExact = document.createElement('button');
+        earlierExact.type = 'button';
+        earlierExact.className = 'btn-sm earlier-exact';
+        earlierExact.innerHTML = `${ICONS.clock}<span>Set exact time</span>`;
+        earlierChips.appendChild(earlierExact);
+
         const earlierLabel = document.createElement('span');
-        earlierLabel.className = 'earlier-label';
+        earlierLabel.className = 'time-row-label';
         earlierLabel.textContent = 'Taken at';
         const timeInput = document.createElement('input');
         timeInput.type = 'time';
         timeInput.className = 'earlier-time';
         timeInput.setAttribute('aria-label', 'Time taken');
-        const earlierCancel = iconBtn('earlier-cancel', null, 'Cancel earlier time', ICONS.x);
-        earlierEdit.appendChild(earlierLabel);
-        earlierEdit.appendChild(timeInput);
-        earlierEdit.appendChild(earlierCancel);
 
-        // Same tiny "Change date" option as in the log's edit row.
         const earlierDate = document.createElement('input');
         earlierDate.type = 'date';
         earlierDate.className = 'earlier-date';
         earlierDate.setAttribute('aria-label', 'Date taken');
-        earlierDate.hidden = true;
-        const earlierDateLink = document.createElement('button');
-        earlierDateLink.type = 'button';
-        earlierDateLink.className = 'link-btn date-link';
-        earlierDateLink.textContent = 'Change date';
-        earlierDateLink.addEventListener('click', () => {
-          earlierDateLink.hidden = true;
-          earlierDate.hidden = false;
-          try { earlierDate.showPicker?.(); } catch { /* focus is enough */ }
-        });
+        followDate(timeInput, earlierDate, () => new Date());
         const earlierBox = document.createElement('div');
-        earlierBox.className = 'earlier-box';
-        earlierBox.appendChild(earlierEdit);
-        earlierBox.appendChild(earlierDateLink);
-        earlierBox.appendChild(earlierDate);
+        earlierBox.className = 'time-row';
+        earlierBox.hidden = true;
+        earlierBox.append(earlierLabel, timeInput, earlierDate);
 
         const updateAddLabel = () => {
           addBtn.textContent = (earlierActive && timeInput.value) ? `Add at ${timeInput.value}` : 'Add';
         };
-        earlierLink.addEventListener('click', () => {
+        const closeEarlier = () => {
+          earlierActive = false;
+          earlierPanel.hidden = true;
+          earlierBtn.setAttribute('aria-expanded', 'false');
+          updateAddLabel();
+        };
+        earlierBtn.addEventListener('click', (e) => {
+          if (!earlierPanel.hidden) { closeEarlier(); return; }
+          earlierBtn.setAttribute('aria-expanded', 'true');
+          earlierPanel.hidden = false;
+          earlierChips.hidden = false;
+          earlierBox.hidden = true;
+          if (e.detail === 0) earlierChips.firstElementChild.focus(); // opened by keyboard
+          // Keep the choices clear of the number pad, or of the screen edge
+          const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const floor = window.innerHeight - (padTarget ? numpad.offsetHeight : 0) - 12;
+          const over = earlierPanel.getBoundingClientRect().bottom - floor;
+          if (over > 0) window.scrollBy({ top: over, behavior: calm ? 'auto' : 'smooth' });
+        });
+        earlierExact.addEventListener('click', (e) => {
+          closeNumpad();
           earlierActive = true;
           const now = new Date();
-          timeInput.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          timeInput.value = formatAsTime(now);
           earlierDate.value = dayKey(now);
-          earlierDate.hidden = true;
-          earlierDateLink.hidden = false;
-          earlierWrap.replaceChildren(earlierBox);
+          delete earlierDate.dataset.picked;
+          earlierChips.hidden = true;
+          earlierBox.hidden = false;
           updateAddLabel();
+          if (e.detail === 0) timeInput.focus({ preventScroll: true }); // opened by keyboard
         });
-        earlierCancel.addEventListener('click', () => {
-          earlierActive = false;
-          earlierWrap.replaceChildren(earlierLink);
-          updateAddLabel();
-        });
+        // These taps must not take focus from the amount field: that would
+        // close the number pad and move the buttons mid-tap.
+        for (const el of [earlierBtn, earlierPanel]) {
+          el.addEventListener('mousedown', (e) => {
+            if (padTarget && e.target.closest('button')) e.preventDefault();
+          });
+        }
         timeInput.addEventListener('input', updateAddLabel);
-        earlierWrap.appendChild(earlierLink);
+        earlierPanel.append(earlierChips, earlierBox);
 
         // The backdated timestamp for the next Add, or undefined for "now"
         const earlierTs = () => {
@@ -3243,15 +3321,11 @@
           const [hh, mm] = timeInput.value.split(':').map(Number);
           if (isNaN(hh) || isNaN(mm)) return undefined;
           const d = new Date();
-          const datePicked = !earlierDate.hidden && earlierDate.value;
-          if (datePicked) {
+          if (earlierDate.value) {
             const [y, mo, day] = earlierDate.value.split('-').map(Number);
-            if (!isNaN(y) && !isNaN(mo) && !isNaN(day)) d.setFullYear(y, mo - 1, day);
+            d.setFullYear(y, mo - 1, day);
           }
           d.setHours(hh, mm, 0, 0);
-          // Later-than-now means yesterday, for nights crossing midnight —
-          // but not when a date was picked on purpose (onAdd rejects that).
-          if (d > new Date() && !datePicked) d.setDate(d.getDate() - 1);
           return d;
         };
 
@@ -3367,10 +3441,11 @@
         const foot = document.createElement('div');
         foot.className = 'card-foot';
         foot.appendChild(removeLink);
-        foot.appendChild(earlierWrap);
+        foot.appendChild(earlierBtn);
 
         bodyDiv.appendChild(doseRow);
         bodyDiv.appendChild(foot);
+        bodyDiv.appendChild(earlierPanel);
 
         collapseWrap.appendChild(bodyDiv);
         card.appendChild(collapseWrap);
@@ -3445,7 +3520,7 @@
           label.className = 'entry-editing-label';
           label.textContent = 'Editing';
           li.appendChild(label);
-          li.appendChild(buildEntryEditor(e, todayKey));
+          li.appendChild(buildEntryEditor(e));
         } else {
           // Amount on top; clock time and how long ago underneath
           const main = document.createElement('div');
@@ -3491,9 +3566,9 @@
       });
     }
 
-    // Full-width edit area under the entry: amount + unit, time (and date
-    // on request), then Save / Cancel.
-    function buildEntryEditor(e, todayKey) {
+    // Full-width edit area under the entry: amount + unit, time + date,
+    // then Save / Cancel.
+    function buildEntryEditor(e) {
       const box = document.createElement('div');
       box.className = 'entry-edit';
 
@@ -3517,27 +3592,21 @@
       dtInput.value = formatAsTime(e.ts);
       dtInput.setAttribute('enterkeyhint', 'done');
 
-      // Doses just before midnight can need yesterday's date, so a
-      // tiny link swaps into a date field. Entries already from
-      // another day show the date field right away.
       const dateInput = document.createElement('input');
       dateInput.type = 'date';
       dateInput.id = `edit-date-${e.id}`;
-      dateInput.className = 'edit-input edit-date';
+      dateInput.className = 'edit-input';
       dateInput.value = dayKey(e.ts);
       dateInput.setAttribute('aria-label', 'Date taken');
 
-      const dateLink = document.createElement('button');
-      dateLink.type = 'button';
-      dateLink.className = 'link-btn date-link';
-      dateLink.textContent = 'Change date';
-      dateLink.addEventListener('click', () => {
-        dateLink.hidden = true;
-        dateInput.hidden = false;
-        try { dateInput.showPicker?.(); } catch { /* focus is enough */ }
-      });
-      if (dayKey(e.ts) === todayKey) dateInput.hidden = true;
-      else dateLink.hidden = true;
+      followDate(dtInput, dateInput, () => e.ts);
+
+      const fieldLabel = (text) => {
+        const l = document.createElement('span');
+        l.className = 'time-row-label';
+        l.textContent = text;
+        return l;
+      };
 
       const enterSave = (ev) => {
         if (ev.key === 'Enter' || ev.keyCode === 13) {
@@ -3547,11 +3616,10 @@
       };
       for (const el of [amountInput, unitSelect, dtInput, dateInput]) el.addEventListener('keydown', enterSave);
 
-      // Amount, unit, time and "Change date" share one row (wrapping only
-      // on very narrow screens or once the date field is opened)
       const fields = document.createElement('div');
       fields.className = 'edit-fields';
-      fields.append(amountInput, unitSelect, dtInput, dateLink, dateInput);
+      fields.append(fieldLabel('Amount'), amountInput, unitSelect,
+        fieldLabel('Taken at'), dtInput, dateInput);
 
       const buttons = document.createElement('div');
       buttons.className = 'edit-buttons';
@@ -3742,8 +3810,8 @@
       }
       const unitRaw = unitEl.value;
 
-      // Start from the original timestamp; the date field (shown on
-      // request) can move the entry to another day, e.g. before midnight.
+      // Start from the original timestamp; the date field
+      // can move the entry to another day, e.g. before midnight.
       let newDate = new Date(e.ts);
       const dateEl = document.getElementById(`edit-date-${entryId}`);
       if (dateEl && dateEl.value) {
